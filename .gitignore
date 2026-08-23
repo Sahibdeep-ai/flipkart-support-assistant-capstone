@@ -12,6 +12,10 @@ venv/
 .venv/
 env/
 
+# Raw datasets (keep sample_images)
+data/fashionmnist/
+data/FashionMNIST/
+
 # IDE
 .vscode/
 .idea/
