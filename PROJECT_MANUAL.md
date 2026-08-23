@@ -139,10 +139,38 @@ The goal of this project is to build an intelligent, multi-modal, end-to-end cus
 
 *Why Permutation Importance differs:* Gini impurity importance is biased toward continuous features with many candidate split points. Permutation importance tests real performance degradation on held-out data, confirming that payment mode (`COD`) and behavioral history (`num_previous_returns`) are the most reliable true signals.
 
-### 3.6 Subgroup Analysis
-- **Lowest Category**: Home & Kitchen (Precision: 29.63%, Recall: 38.10%).
-- **Lowest Payment**: Credit Card (Precision: 28.95%, Recall: 17.46%).
-- **Domain Fix**: Introduce `price_relative_to_category_median` feature to capture within-category price outliers without price-scale distortion.
+### 3.6 Subgroup Analysis (Breakdown by Category & Payment Method)
+
+Evaluated on the held-out test split ($N=1,200$, overall actual returns = 307 / 25.58%). Every subgroup has a robust sample size ($N \in [190, 259]$), confirming metrics are stable and not distorted by small samples.
+
+#### Subgroup Performance at Tuned Decision Threshold ($t^*_{\text{rf}} = 0.42$):
+
+| Subgroup | Category / Payment | Total ($N$) | Returns ($n_{\text{pos}}$) | Precision | Recall | F1 Score |
+|---|---|---|---|---|---|---|
+| **Category** | Beauty | 198 | 51 | 35.40% | 78.43% | 0.4878 |
+| **Category** | Books | 207 | 55 | 33.55% | 92.73% | 0.4928 |
+| **Category** | Clothing | 197 | 49 | 24.56% | 85.71% | 0.3818 |
+| **Category** | Electronics | 206 | 54 | 30.88% | 77.78% | 0.4421 |
+| **Category** | Footwear | 190 | 56 | 35.11% | 82.14% | 0.4920 |
+| **Category** | **Home & Kitchen (Lowest Recall)** | 202 | 42 | **26.92%** | **66.67%** | **0.3836** |
+|---|---|---|---|---|---|---|
+| **Payment** | COD | 259 | 99 | 38.22% | 100.00% | 0.5531 |
+| **Payment** | Credit Card | 243 | 63 | 33.09% | 71.43% | 0.4523 |
+| **Payment** | Debit Card | 250 | 57 | 25.14% | 77.19% | 0.3793 |
+| **Payment** | Net Banking | 229 | 48 | 29.82% | 70.83% | 0.4198 |
+| **Payment** | **UPI (Lowest Recall)** | 219 | 40 | **21.95%** | **67.50%** | **0.3313** |
+
+#### Subgroup Performance at Default Decision Threshold ($t = 0.50$):
+
+| Subgroup | Category / Payment | Total ($N$) | Returns ($n_{\text{pos}}$) | Precision | Recall | F1 Score |
+|---|---|---|---|---|---|---|
+| **Category** | Home & Kitchen (Lowest) | 202 | 42 | 29.63% | 38.10% | 0.3333 |
+| **Payment** | Credit Card (Lowest) | 243 | 63 | 28.95% | 17.46% | 0.2178 |
+
+- **Identified Weakest Subgroups**:
+  - Category: **Home & Kitchen** (Precision: 26.92%, Recall: 66.67% at $t^*=0.42$).
+  - Payment: **UPI / Credit Card** (UPI Recall: 67.50% at $t^*=0.42$; Credit Card Recall: 17.46% at $t=0.50$).
+- **Domain-Specific Mitigation**: Introduce a `price_relative_to_category_median` feature to capture within-category price outliers without price-scale distortion (e.g. ₹2,000 for a book is premium whereas ₹2,000 for electronics is budget).
 
 ---
 

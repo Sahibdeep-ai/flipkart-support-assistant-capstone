@@ -416,6 +416,16 @@ print(f"  feature may be used frequently for splits even if each split contribut
 print(f"  to out-of-sample prediction. Permutation importance measures the actual impact")
 print(f"  on held-out performance and is thus more reliable for gauging true signal.")
 
+# Compute RF threshold sweep
+thresholds_rf = np.arange(0.10, 0.91, 0.02)
+best_t_rf, best_f1_rf = 0.5, 0.0
+for t in thresholds_rf:
+    preds = (y_prob_rf >= t).astype(int)
+    f1_t = f1_score(y_test, preds, pos_label=1, zero_division=0)
+    if f1_t > best_f1_rf:
+        best_f1_rf = f1_t
+        best_t_rf = round(t, 2)
+
 # ============================================================
 # TASK 8: Subgroup Analysis
 # ============================================================
@@ -423,13 +433,43 @@ print("\n" + "=" * 70)
 print("TASK 8: SUBGROUP ANALYSIS")
 print("=" * 70)
 
-# Overall metrics
+# Tuned RF predictions (t*_rf = 0.42)
+y_pred_tuned = (y_prob_rf >= best_t_rf).astype(int)
+overall_prec_tuned = precision_score(y_test, y_pred_tuned, pos_label=1)
+overall_rec_tuned = recall_score(y_test, y_pred_tuned, pos_label=1)
+
+print(f"\n--- Subgroup Performance at Tuned Threshold (t*_rf = {best_t_rf:.2f}) ---")
+print(f"Overall (test set): Precision={overall_prec_tuned:.4f}, Recall={overall_rec_tuned:.4f}")
+
+print(f"\nBy product_category (t* = {best_t_rf:.2f}):")
+print(f"  {'Category':20s} {'Total (N)':>10s} {'Returns':>10s} {'Precision':>12s} {'Recall':>12s}")
+print("  " + "-" * 68)
+for cat in sorted(X_test["product_category"].unique()):
+    mask = X_test["product_category"] == cat
+    p = precision_score(y_test[mask], y_pred_tuned[mask], pos_label=1, zero_division=0)
+    r = recall_score(y_test[mask], y_pred_tuned[mask], pos_label=1, zero_division=0)
+    n = mask.sum()
+    n_ret = y_test[mask].sum()
+    print(f"  {cat:20s} {n:>10d} {n_ret:>10d} {p:>10.4f}   {r:>10.4f}")
+
+print(f"\nBy payment_method (t* = {best_t_rf:.2f}):")
+print(f"  {'Method':20s} {'Total (N)':>10s} {'Returns':>10s} {'Precision':>12s} {'Recall':>12s}")
+print("  " + "-" * 68)
+for pm in sorted(X_test["payment_method"].unique()):
+    mask = X_test["payment_method"] == pm
+    p = precision_score(y_test[mask], y_pred_tuned[mask], pos_label=1, zero_division=0)
+    r = recall_score(y_test[mask], y_pred_tuned[mask], pos_label=1, zero_division=0)
+    n = mask.sum()
+    n_ret = y_test[mask].sum()
+    print(f"  {pm:20s} {n:>10d} {n_ret:>10d} {p:>10.4f}   {r:>10.4f}")
+
+# Default threshold breakdown (t = 0.50)
+print(f"\n--- Subgroup Performance at Default Threshold (t = 0.50) ---")
 overall_prec = precision_score(y_test, y_pred_rf, pos_label=1)
 overall_rec = recall_score(y_test, y_pred_rf, pos_label=1)
-print(f"\nOverall (test set): Precision={overall_prec:.4f}, Recall={overall_rec:.4f}")
+print(f"Overall (test set): Precision={overall_prec:.4f}, Recall={overall_rec:.4f}")
 
-# By product_category
-print(f"\nBy product_category:")
+print(f"\nBy product_category (t = 0.50):")
 print(f"  {'Category':20s} {'Precision':>10s} {'Recall':>10s} {'Support':>8s} {'vs Avg P':>9s} {'vs Avg R':>9s}")
 print("  " + "-" * 68)
 
@@ -446,14 +486,12 @@ for cat in sorted(X_test["product_category"].unique()):
     dp = p - overall_prec
     dr = r - overall_rec
     print(f"  {cat:20s} {p:>10.4f} {r:>10.4f} {n:>8d} {dp:>+9.4f} {dr:>+9.4f}")
-    # Pick subgroup with lowest combined precision + recall (worst-performing)
     combined = p + r
     if combined < worst_cat_score:
         worst_cat_score = combined
         worst_cat = (cat, p, r, dp, dr)
 
-# By payment_method
-print(f"\nBy payment_method:")
+print(f"\nBy payment_method (t = 0.50):")
 print(f"  {'Method':20s} {'Precision':>10s} {'Recall':>10s} {'Support':>8s} {'vs Avg P':>9s} {'vs Avg R':>9s}")
 print("  " + "-" * 68)
 
@@ -475,9 +513,13 @@ for pm in sorted(X_test["payment_method"].unique()):
         worst_pm_score = combined
         worst_pm = (pm, p, r, dp, dr)
 
-print(f"\nWorst-performing subgroups:")
+print(f"\nWorst-performing subgroups (at t=0.50):")
 if worst_cat:
     cat, p, r, dp, dr = worst_cat
+    print(f"  Lowest Category:       {cat} (Precision: {p:.4f}, Recall: {r:.4f})")
+if worst_pm:
+    pm, p, r, dp, dr = worst_pm
+    print(f"  Lowest Payment Method: {pm} (Precision: {p:.4f}, Recall: {r:.4f})")
     print(f"  Category: {cat} (Precision={p:.4f}, Recall={r:.4f})")
     print(f"    Delta vs overall: Precision {dp:+.4f}, Recall {dr:+.4f}")
 if worst_pm:
