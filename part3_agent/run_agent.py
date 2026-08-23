@@ -260,8 +260,9 @@ def main():
             retrieved_doc_ids.add(doc_id)
 
         # Compute hits
+        k = 3
         hits = relevant_docs & retrieved_doc_ids
-        precision = len(hits) / len(retrieved_doc_ids) if retrieved_doc_ids else 0
+        precision = len(hits) / k
         recall = len(hits) / len(relevant_docs) if relevant_docs else 0
 
         total_precision += precision
@@ -271,7 +272,7 @@ def main():
         print(f"    Retrieved docs: {sorted(retrieved_doc_ids)}")
         print(f"    Relevant docs:  {sorted(relevant_docs)}")
         print(f"    Hits: {sorted(hits)}")
-        print(f"    Precision@3 = {len(hits)}/{len(retrieved_doc_ids)} = {precision:.4f}")
+        print(f"    Precision@3 = {len(hits)}/{k} = {precision:.4f}")
         print(f"    Recall@3    = {len(hits)}/{len(relevant_docs)} = {recall:.4f}")
 
     avg_precision = total_precision / n_queries
