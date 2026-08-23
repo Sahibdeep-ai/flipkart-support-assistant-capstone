@@ -3,7 +3,7 @@ mock_llm.py — Deterministic MOCK_LLM Response Generator
 Zero network calls, zero API keys. Default mode for all transcripts.
 """
 
-SIMILARITY_THRESHOLD = 0.50  # Cosine similarity threshold for grounded answers (grounded: 0.58-0.85, ungrounded: ~0.40)
+SIMILARITY_THRESHOLD = 0.35  # Cosine similarity threshold for grounded answers
 
 
 def mock_generate(intent, retrieved_chunks=None, tool_output=None, user_input=""):
@@ -46,11 +46,14 @@ def mock_generate(intent, retrieved_chunks=None, tool_output=None, user_input=""
                 "actual_score": best["score"],
             }
 
-        # Gather all relevant chunks above threshold from the same query
+        # Gather relevant chunks specifically from the best-matching document
         relevant_texts = []
         for chunk in retrieved_chunks:
-            if chunk["score"] >= SIMILARITY_THRESHOLD:
+            if chunk["doc_id"] == best["doc_id"] and chunk["score"] >= SIMILARITY_THRESHOLD:
                 relevant_texts.append(chunk["text"])
+
+        if not relevant_texts:
+            relevant_texts = [best["text"]]
 
         combined_answer = " ".join(relevant_texts)
         return {

@@ -1,13 +1,13 @@
 {
   "transcript_name": "02_policy_cod_refund",
-  "timestamp": "2026-08-23T10:56:26.727232",
+  "timestamp": "2026-08-23T11:05:08.952168",
   "mode": "MOCK_LLM",
   "turns": [
     {
       "user_input": "How long does it take to get a refund for a COD order?",
       "intent": "policy",
-      "response": "For Cash on Delivery (COD) orders, refunds are processed within 7-10 business days after the returned item is received and inspected at our warehouse. COD refunds are issued to the customer's bank account via NEFT or to their Flipkart wallet. For prepaid orders paid via credit card, debit card, UPI, or net banking, refunds are initiated within 3-5 business days after the return is approved. If a product arrives damaged or defective, the customer can request a replacement or full refund within 48 hours of delivery.",
-      "source": "policy_kb (doc: POL-004 - COD Refund Timeline)",
+      "response": "For Cash on Delivery (COD) orders, refunds are processed within 7-10 business days after the returned item is received and inspected at our warehouse. Cash refunds are not handed over in physical cash; instead, COD refunds are issued directly to the customer's bank account via NEFT or to their Flipkart wallet.",
+      "source": "policy_kb (doc: POL-004 - COD Refund Timeline & Cash Refund Policy)",
       "confidence": 0.8425002098083496
     }
   ]

@@ -7,9 +7,9 @@ and reverse-pickup eligibility. Each document is 2-4 sentences.
 POLICY_DOCUMENTS = [
     {
         "id": "POL-001",
-        "title": "Apparel & Footwear Return Window",
+        "title": "Apparel, Clothing & Footwear Return Window",
         "text": (
-            "Apparel and footwear products are eligible for return within 30 days of delivery. "
+            "Apparel, clothing, fashion, and footwear products are eligible for return within 30 days of delivery. "
             "Items must be unused, unwashed, and in their original packaging with all tags attached. "
             "Innerwear is non-returnable for hygiene reasons."
         ),
@@ -35,11 +35,12 @@ POLICY_DOCUMENTS = [
     },
     {
         "id": "POL-004",
-        "title": "COD Refund Timeline",
+        "title": "COD Refund Timeline & Cash Refund Policy",
         "text": (
             "For Cash on Delivery (COD) orders, refunds are processed within 7-10 business days "
-            "after the returned item is received and inspected at our warehouse. COD refunds are "
-            "issued to the customer's bank account via NEFT or to their Flipkart wallet."
+            "after the returned item is received and inspected at our warehouse. Cash refunds are "
+            "not handed over in physical cash; instead, COD refunds are issued directly to the "
+            "customer's bank account via NEFT or to their Flipkart wallet."
         ),
     },
     {
@@ -131,6 +132,15 @@ POLICY_DOCUMENTS = [
             "Books can be returned within 10 days of delivery if they arrive damaged, have "
             "missing pages, or are the wrong edition. Books returned due to change of mind "
             "must be in unread condition with no markings."
+        ),
+    },
+    {
+        "id": "POL-015",
+        "title": "Discounts and Promotional Coupons Policy",
+        "text": (
+            "Discounts, promotional vouchers, and coupon offers are applied automatically at checkout during eligible sales. "
+            "Customer support agents cannot generate manual discount codes or offer personalized free discounts on demand. "
+            "Customers should check the Flipkart Deals page for active promotional offers."
         ),
     },
 ]

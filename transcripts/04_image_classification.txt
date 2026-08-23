@@ -1,6 +1,6 @@
 === Transcript: 04_image_classification ===
 Mode: MOCK_LLM (no API keys)
-Timestamp: 2026-08-23T10:56:27.093812
+Timestamp: 2026-08-23T11:05:09.282172
 
 --- Turn 1 ---
 USER: What category is this product image? data/sample_images/01_ankle_boot.png

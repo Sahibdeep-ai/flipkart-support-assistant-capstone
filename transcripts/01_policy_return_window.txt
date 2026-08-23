@@ -1,11 +1,11 @@
 === Transcript: 01_policy_return_window ===
 Mode: MOCK_LLM (no API keys)
-Timestamp: 2026-08-23T10:56:26.713237
+Timestamp: 2026-08-23T11:05:08.941497
 
 --- Turn 1 ---
 USER: What is the return window for shoes and clothing?
 INTENT: policy
-AGENT: Apparel and footwear products are eligible for return within 30 days of delivery.
-SOURCE: policy_kb (doc: POL-001 - Apparel & Footwear Return Window)
-CONFIDENCE: 0.5865426063537598
+AGENT: Apparel, clothing, fashion, and footwear products are eligible for return within 30 days of delivery. Innerwear is non-returnable for hygiene reasons.
+SOURCE: policy_kb (doc: POL-001 - Apparel, Clothing & Footwear Return Window)
+CONFIDENCE: 0.580303430557251
 

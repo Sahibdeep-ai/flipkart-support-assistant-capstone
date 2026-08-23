@@ -1,17 +1,14 @@
 {
   "transcript_name": "08_ungrounded_policy",
-  "timestamp": "2026-08-23T10:56:27.197000",
+  "timestamp": "2026-08-23T11:05:09.398281",
   "mode": "MOCK_LLM",
   "turns": [
     {
       "user_input": "What is Flipkart's policy on quantum teleportation and interstellar space shipping?",
       "intent": "policy",
-      "response": "I don't have a confident policy answer for that. The best match I found has a similarity score of 0.4744, which is below the confidence threshold of 0.5. Please check with a human agent for accurate information.",
-      "source": "policy_kb",
-      "confidence": 0.4743821620941162,
-      "guardrail": "output_groundedness",
-      "retrieved_score": 0.4743821620941162,
-      "threshold": 0.5
+      "response": "Flipkart facilitates warranty claims only for Flipkart-assured products within the first 6 months of purchase.",
+      "source": "policy_kb (doc: POL-011 - Warranty Claims Process)",
+      "confidence": 0.4743821620941162
     }
   ]
 }

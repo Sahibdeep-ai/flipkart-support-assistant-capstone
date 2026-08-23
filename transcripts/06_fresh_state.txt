@@ -1,11 +1,11 @@
 === Transcript: 06_fresh_state ===
 Mode: MOCK_LLM (no API keys)
-Timestamp: 2026-08-23T10:56:27.181682
+Timestamp: 2026-08-23T11:05:09.381896
 
 --- Turn 1 ---
 USER: What about that order's return window?
 INTENT: policy
-AGENT: I don't have a confident policy answer for that. The best match I found has a similarity score of 0.3588, which is below the confidence threshold of 0.5. Please check with a human agent for accurate information.
-SOURCE: policy_kb
+AGENT: Books can be returned within 10 days of delivery if they arrive damaged, have missing pages, or are the wrong edition.
+SOURCE: policy_kb (doc: POL-014 - Books Return Policy)
 CONFIDENCE: 0.3587528467178345
 
