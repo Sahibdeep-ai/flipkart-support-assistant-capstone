@@ -241,7 +241,7 @@ The agent is built as a stateful graph (`StateGraph`) with 4 distinct functional
 | `part3_agent/run_agent.py` | Part 3 | Transcript generation and retrieval evaluation suite |
 | `interactive_chat.py` | CLI | Real-time interactive terminal chat tester |
 | `models/return_risk_model.pkl` | Model Artifact | Trained Random Forest pipeline |
-| `models/return_risk_config.json` | Config Artifact | Saved $t^*_{\text{rf}} = 0.48$ and bucket cutoffs |
+| `models/return_risk_config.json` | Config Artifact | Saved $t^*_{\text{rf}} = 0.42$ and bucket cutoffs |
 | `models/product_classifier.pt` | Model Artifact | Trained ResNet-18 PyTorch state dictionary |
 | `data/sample_images/*.png` | Image Artifacts | 8 exported FashionMNIST test sample images |
 | `transcripts/*.json & *.txt` | Evaluation Artifacts | 8 graded conversation transcripts |

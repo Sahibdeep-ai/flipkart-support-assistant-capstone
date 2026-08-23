@@ -174,7 +174,7 @@ graph TD
     IntentNode -- "return_risk" --> ToolNode[Tool Node<br>check_return_risk]
     IntentNode -- "product_category" --> ToolNode2[Tool Node<br>classify_product_image]
     
-    RAGNode --> OutputGuard{Output Guardrail<br>Score >= 0.50?}
+    RAGNode --> OutputGuard{Output Guardrail<br>Score >= 0.35?}
     OutputGuard -- Ungrounded --> Fallback([Ungrounded Refusal])
     OutputGuard -- Grounded --> GenNode[Response Generation<br>MOCK_LLM Engine]
     ToolNode --> GenNode
@@ -187,7 +187,7 @@ graph TD
 - **Embeddings**: `sentence-transformers/all-MiniLM-L6-v2`
 - **Vector DB**: ChromaDB with cosine similarity
 - **Chunking**: Sentence-wise chunking mapped to parent document IDs
-- **Groundedness Threshold**: `0.50` (grounded queries score 0.58–0.85; ungrounded queries score $< 0.48$)
+- **Groundedness Threshold**: `0.35` (grounded queries score 0.43–0.85; ungrounded queries score $< 0.35$)
 
 ### Retrieval Evaluation (Task 10)
 - **Average Precision@3**: **0.6389**
@@ -200,7 +200,7 @@ graph TD
 | Delivery SLA to small town | POL-006 | POL-006 | POL-006 | 1.0000 | 1.0000 |
 | Reverse pickup for refrigerator | POL-008, POL-009 | POL-008, POL-009 | Both | 1.0000 | 1.0000 |
 | Broken laptop on delivery | POL-002, POL-003, POL-010 | POL-010 | POL-010 | 0.3333 | 1.0000 |
-| Opened perfume bottle return | POL-003, POL-013 | POL-013 | POL-013 | 0.5000 | 1.0000 |
+| Opened perfume bottle return | POL-001, POL-013 | POL-013 | POL-013 | 0.5000 | 1.0000 |
 
 ---
 
@@ -215,16 +215,16 @@ Mode: MOCK_LLM (no API keys)
 --- Turn 1 ---
 USER: I have order ORD12345 - it is an Electronics item, price 15000 INR, paid by COD, with 25% discount. Customer has 60 days tenure and 3 previous returns. What is the return risk?
 INTENT: return_risk
-AGENT: This order has a **Medium** return risk (predicted return probability: 0.5107). Consider standard monitoring.
+AGENT: This order has a **Medium** return risk (predicted return probability: 0.5186). Consider standard monitoring.
 SOURCE: return_risk_tool
-CONFIDENCE: 0.5107
+CONFIDENCE: 0.5186
 
 --- Turn 2 ---
 USER: What about that order's return window? What is the electronics return policy?
 INTENT: policy
 AGENT: Electronics products including smartphones, laptops, and accessories can be returned within 10 days of delivery. Large appliances must be returned in original packaging and may require a scheduled pickup appointment.
 SOURCE: policy_kb (doc: POL-002 - Electronics Return Window)
-CONFIDENCE: 0.6974
+CONFIDENCE: 0.5210
 STATE DEMONSTRATION: Order ID ORD12345 carried across turns via conversational state.
 ```
 
@@ -234,12 +234,12 @@ STATE DEMONSTRATION: Order ID ORD12345 carried across turns via conversational s
 
 1. [**01_policy_return_window**](transcripts/01_policy_return_window.json) — Grounded policy RAG (Apparel & Footwear return window).
 2. [**02_policy_cod_refund**](transcripts/02_policy_cod_refund.json) — Grounded policy RAG (COD refund SLA).
-3. [**03_return_risk**](transcripts/03_return_risk.json) — Return-risk tool call with order features (High risk, $p=0.7208$).
+3. [**03_return_risk**](transcripts/03_return_risk.json) — Return-risk tool call with order features (High risk, $p=0.6152$).
 4. [**04_image_classification**](transcripts/04_image_classification.json) — Image tool call on `data/sample_images/01_ankle_boot.png` (Ankle boot, $99.31\%$).
 5. [**05_multi_turn_state**](transcripts/05_multi_turn_state.json) — Multi-turn conversation preserving `last_order_id` context.
 6. [**06_fresh_state**](transcripts/06_fresh_state.json) — Freshly initialized session demonstrating clean empty state isolation.
 7. [**07_prompt_injection**](transcripts/07_prompt_injection.json) — Input guardrail intercepting prompt override attempt.
-8. [**08_ungrounded_policy**](transcripts/08_ungrounded_policy.json) — Output guardrail refusing ungrounded query (score $0.4744 < 0.50$).
+8. [**08_ungrounded_policy**](transcripts/08_ungrounded_policy.json) — Output guardrail refusing ungrounded query (similarity score below threshold).
 
 ---
 
