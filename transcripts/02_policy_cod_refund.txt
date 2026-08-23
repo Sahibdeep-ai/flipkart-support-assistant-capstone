@@ -1,6 +1,6 @@
 === Transcript: 02_policy_cod_refund ===
 Mode: MOCK_LLM (no API keys)
-Timestamp: 2026-08-23T11:53:08.786445
+Timestamp: 2026-08-23T11:59:58.528874
 
 --- Turn 1 ---
 USER: How long does it take to get a refund for a COD order?

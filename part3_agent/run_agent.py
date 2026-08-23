@@ -124,10 +124,10 @@ def main():
     # ── TRANSCRIPT 3: Return-risk question ──
     run_transcript(graph, "03_return_risk", [
         {"input": 'Check return risk for this order: {"product_category": "Electronics", '
-                  '"price_inr": 25000, "quantity": 1, "payment_method": "COD", '
-                  '"discount_pct": 40.0, "customer_tenure_days": 30, '
-                  '"num_previous_returns": 5, "delivery_days": 12, '
-                  '"is_weekend_order": 0, "rating_given": 2.5}'},
+                  '"price_inr": 25000, "discount_pct": 40.0, "payment_method": "COD", '
+                  '"customer_tenure_days": 30, "num_previous_orders": 8, '
+                  '"num_previous_returns": 5, "delivery_distance_km": 1200.0, '
+                  '"delivery_days": 12, "is_weekend_order": 0, "rating_given": 2.5}'},
     ])
 
     # ── TRANSCRIPT 4: Product-category question ──

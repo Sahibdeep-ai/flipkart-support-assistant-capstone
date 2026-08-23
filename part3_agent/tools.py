@@ -46,9 +46,9 @@ CLASS_NAMES = [
 
 # Expected columns for the return risk model (must match training schema)
 EXPECTED_FEATURES = [
-    "product_category", "price_inr", "quantity", "payment_method",
-    "discount_pct", "customer_tenure_days", "num_previous_returns",
-    "delivery_days", "is_weekend_order", "rating_given",
+    "product_category", "price_inr", "discount_pct", "payment_method",
+    "customer_tenure_days", "num_previous_orders", "num_previous_returns",
+    "delivery_distance_km", "delivery_days", "is_weekend_order", "rating_given",
 ]
 
 
@@ -58,9 +58,9 @@ def check_return_risk(order_features: dict) -> dict:
 
     Args:
         order_features: dict with keys matching the training feature schema.
-            Required: product_category, price_inr, quantity, payment_method,
-                      discount_pct, customer_tenure_days, num_previous_returns,
-                      delivery_days, is_weekend_order, rating_given
+            Required: product_category, price_inr, discount_pct, payment_method,
+                      customer_tenure_days, num_previous_orders, num_previous_returns,
+                      delivery_distance_km, delivery_days, is_weekend_order, rating_given
 
     Returns:
         dict with return_probability (float) and risk_bucket (str: Low/Medium/High)

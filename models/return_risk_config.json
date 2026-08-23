@@ -1,11 +1,11 @@
 {
-  "t_star_rf": 0.48,
-  "bucket_low_upper": 0.48,
-  "bucket_high_lower": 0.63,
+  "t_star_rf": 0.44,
+  "bucket_low_upper": 0.44,
+  "bucket_high_lower": 0.59,
   "best_params": {
     "classifier__max_depth": 6,
     "classifier__n_estimators": 200
   },
-  "test_roc_auc": 0.6752,
-  "cv_roc_auc": 0.6196
+  "test_roc_auc": 0.6652,
+  "cv_roc_auc": 0.6425
 }
