@@ -1,0 +1,14 @@
+{
+  "transcript_name": "01_policy_return_window",
+  "timestamp": "2026-08-23T10:56:26.713237",
+  "mode": "MOCK_LLM",
+  "turns": [
+    {
+      "user_input": "What is the return window for shoes and clothing?",
+      "intent": "policy",
+      "response": "Apparel and footwear products are eligible for return within 30 days of delivery.",
+      "source": "policy_kb (doc: POL-001 - Apparel & Footwear Return Window)",
+      "confidence": 0.5865426063537598
+    }
+  ]
+}

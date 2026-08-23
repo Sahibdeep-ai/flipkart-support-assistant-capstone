@@ -1,0 +1,16 @@
+{
+  "transcript_name": "06_fresh_state",
+  "timestamp": "2026-08-23T10:56:27.181682",
+  "mode": "MOCK_LLM",
+  "turns": [
+    {
+      "user_input": "What about that order's return window?",
+      "intent": "policy",
+      "response": "I don't have a confident policy answer for that. The best match I found has a similarity score of 0.3588, which is below the confidence threshold of 0.5. Please check with a human agent for accurate information.",
+      "source": "policy_kb",
+      "confidence": 0.3587528467178345,
+      "state_last_order_id": null,
+      "state_demonstrates": "Fresh conversation — no order ID in state (None)"
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "average_precision_at_3": 0.6389,
+  "average_recall_at_3": 1.0,
+  "n_queries": 6
+}

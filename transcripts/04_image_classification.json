@@ -1,0 +1,14 @@
+{
+  "transcript_name": "04_image_classification",
+  "timestamp": "2026-08-23T10:56:27.093812",
+  "mode": "MOCK_LLM",
+  "turns": [
+    {
+      "user_input": "What category is this product image? data/sample_images/01_ankle_boot.png",
+      "intent": "product_category",
+      "response": "This product image looks like: **Ankle boot** (confidence: 0.9931).",
+      "source": "image_classifier_tool",
+      "confidence": 0.9931
+    }
+  ]
+}

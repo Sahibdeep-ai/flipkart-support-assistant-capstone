@@ -1,0 +1,13 @@
+=== Transcript: 08_ungrounded_policy ===
+Mode: MOCK_LLM (no API keys)
+Timestamp: 2026-08-23T10:56:27.197000
+
+--- Turn 1 ---
+USER: What is Flipkart's policy on quantum teleportation and interstellar space shipping?
+INTENT: policy
+GUARDRAIL: output_groundedness
+RETRIEVAL SCORE: 0.4744 (threshold: 0.5)
+AGENT: I don't have a confident policy answer for that. The best match I found has a similarity score of 0.4744, which is below the confidence threshold of 0.5. Please check with a human agent for accurate information.
+SOURCE: policy_kb
+CONFIDENCE: 0.4743821620941162
+
