@@ -1,6 +1,6 @@
 === Transcript: 05_multi_turn_state ===
 Mode: MOCK_LLM (no API keys)
-Timestamp: 2026-08-23T12:27:35.641618
+Timestamp: 2026-08-23T12:38:41.805033
 
 --- Turn 1 ---
 USER: I have order ORD12345 - it is an Electronics item, price 15000 INR, paid by COD, with 25% discount. Customer has 60 days tenure and 3 previous returns. What is the return risk?

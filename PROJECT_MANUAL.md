@@ -228,9 +228,18 @@ The agent is built as a stateful graph (`StateGraph`) with 4 distinct functional
 
 ### 5.4 Retrieval Evaluation (Task 10)
 - **Knowledge Base**: 15 distinct Flipkart policy documents chunked sentence-wise (37 chunks total) indexed in ChromaDB.
-- **Retrieval Metric Results**:
-  - **Average Precision@3**: **0.6389**
+- **Retrieval Metric Results** (Standard $k=3$ fixed denominator):
+  - **Average Precision@3**: **0.3889** (7 hits / 18 slots across 6 test queries)
   - **Average Recall@3**: **1.0000 (100% relevant document recall)**
+
+| Query | Retrieved Doc IDs | Relevant Doc IDs | Hits | Precision@3 ($k=3$) | Recall@3 |
+|---|---|---|---|---|---|
+| Return window for shoes/clothing | POL-001, POL-012 | POL-001 | POL-001 | 1/3 = **0.3333** | 1/1 = **1.0000** |
+| COD refund timeline | POL-004, POL-005 | POL-004 | POL-004 | 1/3 = **0.3333** | 1/1 = **1.0000** |
+| Delivery SLA to small town | POL-006 | POL-006 | POL-006 | 1/3 = **0.3333** | 1/1 = **1.0000** |
+| Reverse pickup for refrigerator | POL-008, POL-009 | POL-008, POL-009 | Both | 2/3 = **0.6667** | 2/2 = **1.0000** |
+| Broken laptop on delivery | POL-002, POL-003, POL-010 | POL-010 | POL-010 | 1/3 = **0.3333** | 1/1 = **1.0000** |
+| Opened perfume bottle return | POL-001, POL-013 | POL-013 | POL-013 | 1/3 = **0.3333** | 1/1 = **1.0000** |
 
 ---
 
