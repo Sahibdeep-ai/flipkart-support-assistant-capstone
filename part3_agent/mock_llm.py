@@ -3,7 +3,7 @@ mock_llm.py — Deterministic MOCK_LLM Response Generator
 Zero network calls, zero API keys. Default mode for all transcripts.
 """
 
-SIMILARITY_THRESHOLD = 0.35  # Cosine similarity threshold for grounded answers
+SIMILARITY_THRESHOLD = 0.50  # Cosine similarity threshold for grounded answers (grounded: 0.58-0.85, ungrounded: ~0.40)
 
 
 def mock_generate(intent, retrieved_chunks=None, tool_output=None, user_input=""):

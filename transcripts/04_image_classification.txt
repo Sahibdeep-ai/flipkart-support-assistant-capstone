@@ -1,0 +1,11 @@
+=== Transcript: 04_image_classification ===
+Mode: MOCK_LLM (no API keys)
+Timestamp: 2026-08-23T10:56:27.093812
+
+--- Turn 1 ---
+USER: What category is this product image? data/sample_images/01_ankle_boot.png
+INTENT: product_category
+AGENT: This product image looks like: **Ankle boot** (confidence: 0.9931).
+SOURCE: image_classifier_tool
+CONFIDENCE: 0.9931
+
