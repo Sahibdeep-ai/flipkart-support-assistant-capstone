@@ -121,9 +121,26 @@ The `DummyClassifier(strategy="most_frequent")` achieves **74.42% accuracy** but
 
 *Impurity vs. Permutation Importance:* `delivery_distance_km` ranks slightly lower under permutation importance because Gini impurity is biased towards continuous features with many candidate split points.
 
-### Subgroup Performance & Mitigation
-- **Lowest Category**: Home & Kitchen (Precision: 0.2963, Recall: 0.3810).
-- **Lowest Payment Method**: Credit Card (Precision: 0.2895, Recall: 0.1746).
+### Subgroup Performance & Mitigation (Test Set N=1,200)
+
+| Subgroup | Category / Payment | N | Actual Returns | Precision ($t^*=0.42$) | Recall ($t^*=0.42$) | F1 Score |
+|---|---|---|---|---|---|---|
+| **Category** | Beauty | 198 | 51 | 35.40% | 78.43% | 0.4878 |
+| **Category** | Books | 207 | 55 | 33.55% | 92.73% | 0.4928 |
+| **Category** | Clothing | 197 | 49 | 24.56% | 85.71% | 0.3818 |
+| **Category** | Electronics | 206 | 54 | 30.88% | 77.78% | 0.4421 |
+| **Category** | Footwear | 190 | 56 | 35.11% | 82.14% | 0.4920 |
+| **Category** | **Home & Kitchen** | 202 | 42 | **26.92%** | **66.67%** | **0.3836** |
+|---|---|---|---|---|---|---|
+| **Payment** | COD | 259 | 99 | 38.22% | 100.00% | 0.5531 |
+| **Payment** | Credit Card | 243 | 63 | 33.09% | 71.43% | 0.4523 |
+| **Payment** | Debit Card | 250 | 57 | 25.14% | 77.19% | 0.3793 |
+| **Payment** | Net Banking | 229 | 48 | 29.82% | 70.83% | 0.4198 |
+| **Payment** | **UPI** | 219 | 40 | **21.95%** | **67.50%** | **0.3313** |
+
+- **Identified Weakest Subgroups**:
+  - Category: **Home & Kitchen** (Precision: 26.92%, Recall: 66.67% at $t^*=0.42$; 38.10% recall at default $t=0.50$).
+  - Payment: **UPI / Credit Card** (UPI Recall: 67.50% at $t^*=0.42$; Credit Card Recall: 17.46% at default $t=0.50$).
 - **Specific Mitigation**: Introduce a `price_relative_to_category_median` feature to capture within-category price outliers (e.g. ₹2,000 for a book vs ₹2,000 for electronics).
 
 ---
