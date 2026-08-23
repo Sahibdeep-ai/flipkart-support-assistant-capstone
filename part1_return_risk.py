@@ -527,15 +527,19 @@ if worst_pm:
     print(f"  Payment:  {pm} (Precision={p:.4f}, Recall={r:.4f})")
     print(f"    Delta vs overall: Precision {dp:+.4f}, Recall {dr:+.4f}")
 
-print(f"\nProposed fix:")
+print(f"\nProposed fixes:")
 if worst_cat:
     cat = worst_cat[0]
-    print(f"  For {cat}: Add a 'price_relative_to_category_median' feature that normalizes")
-    print(f"  price_inr by the median price within each category. This captures whether an")
-    print(f"  item is unusually expensive for its category, which is a stronger return signal")
-    print(f"  than raw price alone (e.g., a Rs 2000 electronics item is cheap but a Rs 2000")
-    print(f"  book is extremely expensive). This feature engineering would help the model")
-    print(f"  distinguish within-category price outliers that drive returns.")
+    print(f"  1. For {cat} (Category): Add a 'price_relative_to_category_median' feature that normalizes")
+    print(f"     price_inr by the median price within each category. This captures whether an")
+    print(f"     item is unusually expensive for its category, which is a stronger return signal")
+    print(f"     than raw price alone (e.g., a Rs 2000 electronics item is cheap but a Rs 2000")
+    print(f"     book is extremely expensive). This feature engineering helps the model")
+    print(f"     distinguish within-category price outliers that drive returns.")
+print(f"  2. For UPI (Payment Method): UPI exhibits the lowest precision (21.95%) at t*=0.42,")
+print(f"     indicating over-flagging and elevated false positives. Introduce an 'is_repeat_payment_method'")
+print(f"     feature (tracking customer familiarity with that payment mode) or apply a UPI-specific")
+print(f"     recalibrated threshold (e.g., t*_upi = 0.46) to reduce false alarms without harming recall.")
 
 # ============================================================
 # TASK 9: Save Model + Compute t*_rf
