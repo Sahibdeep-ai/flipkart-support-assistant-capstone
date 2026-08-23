@@ -138,10 +138,13 @@ The `DummyClassifier(strategy="most_frequent")` achieves **74.42% accuracy** but
 | **Payment** | Net Banking | 229 | 48 | 29.82% | 70.83% | 0.4198 |
 | **Payment** | **UPI** | 219 | 40 | **21.95%** | **67.50%** | **0.3313** |
 
-- **Identified Weakest Subgroups**:
-  - Category: **Home & Kitchen** (Precision: 26.92%, Recall: 66.67% at $t^*=0.42$; 38.10% recall at default $t=0.50$).
-  - Payment: **UPI / Credit Card** (UPI Recall: 67.50% at $t^*=0.42$; Credit Card Recall: 17.46% at default $t=0.50$).
-- **Specific Mitigation**: Introduce a `price_relative_to_category_median` feature to capture within-category price outliers (e.g. ₹2,000 for a book vs ₹2,000 for electronics).
+- **Identified Weakest Subgroups & Failure Modes**:
+  - **Category: Home & Kitchen** (Precision: 26.92%, Recall: 66.67% at $t^*=0.42$; 38.10% recall at default $t=0.50$): Wide variance between low-cost utensils and high-ticket appliances leads standard scaling to miss subtle price signals.
+  - **Payment: UPI** (Precision: 21.95%, Recall: 67.50% at $t^*=0.42$): Lowest precision among payment modes, showing that the model over-flags UPI orders as return risks (elevated false positives).
+  - **Payment: Credit Card** (Recall: 17.46% at $t=0.50$, surging to 71.43% at $t^*=0.42$): Requires lower decision thresholds due to strong baseline buyer commitment.
+- **Specific Mitigations**:
+  1. **Category Normalization**: Introduce a `price_relative_to_category_median` feature to capture within-category price outliers (e.g. ₹2,000 for a book vs ₹2,000 for electronics).
+  2. **UPI Recalibration & Payment History**: Use a UPI-specific decision threshold ($t^*_{\text{upi}} = 0.46$) or an `is_repeat_payment_method` feature (tracking first-time vs repeat UPI usage) to reduce false positives without sacrificing recall.
 
 ---
 

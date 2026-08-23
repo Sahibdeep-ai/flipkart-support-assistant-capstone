@@ -158,7 +158,7 @@ Evaluated on the held-out test split ($N=1,200$, overall actual returns = 307 / 
 | **Payment** | Credit Card | 243 | 63 | 33.09% | 71.43% | 0.4523 |
 | **Payment** | Debit Card | 250 | 57 | 25.14% | 77.19% | 0.3793 |
 | **Payment** | Net Banking | 229 | 48 | 29.82% | 70.83% | 0.4198 |
-| **Payment** | **UPI (Lowest Recall)** | 219 | 40 | **21.95%** | **67.50%** | **0.3313** |
+| **Payment** | **UPI (Lowest Precision)** | 219 | 40 | **21.95%** | **67.50%** | **0.3313** |
 
 #### Subgroup Performance at Default Decision Threshold ($t = 0.50$):
 
@@ -167,10 +167,13 @@ Evaluated on the held-out test split ($N=1,200$, overall actual returns = 307 / 
 | **Category** | Home & Kitchen (Lowest) | 202 | 42 | 29.63% | 38.10% | 0.3333 |
 | **Payment** | Credit Card (Lowest) | 243 | 63 | 28.95% | 17.46% | 0.2178 |
 
-- **Identified Weakest Subgroups**:
-  - Category: **Home & Kitchen** (Precision: 26.92%, Recall: 66.67% at $t^*=0.42$).
-  - Payment: **UPI / Credit Card** (UPI Recall: 67.50% at $t^*=0.42$; Credit Card Recall: 17.46% at $t=0.50$).
-- **Domain-Specific Mitigation**: Introduce a `price_relative_to_category_median` feature to capture within-category price outliers without price-scale distortion (e.g. ₹2,000 for a book is premium whereas ₹2,000 for electronics is budget).
+- **Identified Weakest Subgroups & Failure Modes**:
+  - **Category: Home & Kitchen** (Precision: 26.92%, Recall: 66.67% at $t^*=0.42$; 38.10% recall at default $t=0.50$): Wide price disparity across kitchenware vs appliances causes standard scaling to underestimate high-ticket items.
+  - **Payment: UPI** (Precision: 21.95%, Recall: 67.50% at $t^*=0.42$): UPI shows the lowest precision across all payment modes, indicating the model over-flags UPI orders as return risks (high false-positive rate) even though the actual return rate is lower (18.26%).
+  - **Payment: Credit Card** (Recall: 17.46% at $t=0.50$, rising to 71.43% at $t^*=0.42$): Credit card purchases carry high upfront commitment, requiring lower decision thresholds to detect subtle return signals.
+- **Domain-Specific Mitigations**:
+  1. **Category Normalization**: Introduce a `price_relative_to_category_median` feature to capture within-category price outliers without price-scale distortion (e.g., ₹2,000 for a book is premium whereas ₹2,000 for electronics is budget).
+  2. **UPI Recalibration & Payment History**: Implement a UPI-specific recalibrated threshold (e.g., $t^*_{\text{upi}} = 0.46$) or engineer an `is_repeat_payment_method` feature (tracking whether UPI was linked to a first-time vs repeat payment mode by that customer) to drastically reduce false positives without sacrificing strong recall.
 
 ---
 
