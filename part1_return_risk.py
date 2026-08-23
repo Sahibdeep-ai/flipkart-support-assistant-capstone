@@ -82,13 +82,13 @@ print("\n" + "=" * 70)
 print("TASK 3: PREPROCESSING PIPELINE (NO LEAKAGE)")
 print("=" * 70)
 
-# Drop ID columns — they carry no predictive signal
-feature_cols = [c for c in df.columns if c not in ["order_id", "customer_id", "returned"]]
+# Drop order_id and returned target
+feature_cols = [c for c in df.columns if c not in ["order_id", "returned"]]
 X = df[feature_cols].copy()
 y = df["returned"].copy()
 
-numeric_features = ["price_inr", "quantity", "discount_pct", "customer_tenure_days",
-                    "num_previous_returns", "delivery_days", "is_weekend_order", "rating_given"]
+numeric_features = ["price_inr", "discount_pct", "customer_tenure_days", "num_previous_orders",
+                    "num_previous_returns", "delivery_distance_km", "delivery_days", "is_weekend_order", "rating_given"]
 categorical_features = ["product_category", "payment_method"]
 
 print(f"Feature columns ({len(feature_cols)}): {feature_cols}")
@@ -345,9 +345,12 @@ for feat in top5_features:
     elif feat == "rating_given":
         print(f"  - rating_given: Low ratings correlate with dissatisfaction; returned orders")
         print(f"    tend to receive lower ratings (or no rating due to MAR missingness).")
-    elif feat == "quantity":
-        print(f"  - quantity: Multi-item orders have higher return probability as customers")
-        print(f"    may order multiple sizes/variants intending to return some.")
+    elif feat == "delivery_distance_km":
+        print(f"  - delivery_distance_km: Longer shipping distances increase transit time and damage risk,")
+        print(f"    contributing to buyer dissatisfaction and return requests.")
+    elif feat == "num_previous_orders":
+        print(f"  - num_previous_orders: Frequent shoppers have established purchase patterns,")
+        print(f"    affecting return frequency relative to total order volume.")
     elif "payment_method" in feat:
         method = feat.replace("payment_method_", "")
         print(f"  - {feat}: {method} payment signals different buyer commitment levels;")
