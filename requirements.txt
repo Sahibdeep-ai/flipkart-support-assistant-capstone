@@ -1,0 +1,12 @@
+scikit-learn
+pandas
+numpy
+torch
+torchvision
+sentence-transformers
+chromadb
+langgraph
+joblib
+Pillow
+matplotlib
+seaborn
