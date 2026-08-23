@@ -101,6 +101,13 @@ def mock_generate(intent, retrieved_chunks=None, tool_output=None, user_input=""
             "confidence": conf,
         }
 
+    elif intent == "unclear":
+        return {
+            "answer": "I can help with return policies, checking an order's return risk, or identifying a product's category. Could you rephrase your question?",
+            "source": "policy_kb",
+            "confidence": 0.0,
+        }
+
     else:
         return {
             "answer": "I'm sorry, I can only help with Flipkart order-related queries "

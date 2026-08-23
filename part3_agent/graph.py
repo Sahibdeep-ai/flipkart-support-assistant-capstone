@@ -130,10 +130,23 @@ def intent_node(state: AgentState) -> dict:
         if kw in text:
             return {"intent": "product_category"}
 
-    # ── policy: default for support questions ──
-    # This covers return windows, refund timelines, delivery SLAs, etc.
-    # Matching few-shot 1: "return window" -> policy
-    return {"intent": "policy"}
+    # ── policy: check for policy keywords ──
+    policy_keywords = [
+        "policy", "return", "refund", "delivery", "sla", "pickup",
+        "warranty", "window", "damage", "defective", "broken",
+        "exchange", "replace", "cancel", "shipping", "discount",
+        "coupon", "voucher", "order", "item", "product", "days",
+        "cod", "bank", "wallet", "apparel", "clothing", "shoe",
+        "footwear", "electronics", "laptop", "phone", "beauty",
+        "perfume", "book", "kitchen", "appliance", "rules", "terms",
+        "how long", "can i", "what is", "when do", "how many",
+        "fee", "charge", "cost", "money", "cash", "prepaid",
+    ]
+    if any(kw in text for kw in policy_keywords):
+        return {"intent": "policy"}
+
+    # ── unclear: fallback for greetings, gibberish, off-topic inputs ──
+    return {"intent": "unclear"}
 
 
 def rag_retrieval_node(state: AgentState) -> dict:
@@ -308,11 +321,13 @@ def _extract_image_path(text: str) -> str:
 # ── Routing Function ──
 
 def route_after_intent(state: AgentState) -> str:
-    """Conditional edge: route to RAG or Tool node based on intent."""
+    """Conditional edge: route to RAG, Tool, or directly to Response Generation."""
     if state["intent"] == "policy":
         return "rag_retrieval"
-    else:
+    elif state["intent"] in ["return_risk", "product_category"]:
         return "tool_calling"
+    else:
+        return "response_generation"
 
 
 # ── Build the Graph ──
@@ -337,6 +352,7 @@ def build_graph():
         {
             "rag_retrieval": "rag_retrieval",
             "tool_calling": "tool_calling",
+            "response_generation": "response_generation",
         }
     )
 

@@ -1,6 +1,6 @@
 === Transcript: 01_policy_return_window ===
 Mode: MOCK_LLM (no API keys)
-Timestamp: 2026-08-23T11:05:08.941497
+Timestamp: 2026-08-23T11:53:08.773900
 
 --- Turn 1 ---
 USER: What is the return window for shoes and clothing?
