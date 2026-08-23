@@ -87,16 +87,16 @@ python part3_agent/run_agent.py
 ## Part 1: Return-Risk Scoring Pipeline (35 Marks)
 
 ### Key Metrics Summary
-| Metric | Baseline (Dummy) | Logistic Regression (Default 0.50) | Logistic Regression (Tuned 0.44) | Random Forest (Default 0.50) | Tuned Random Forest (Final t\*=0.44) |
+| Metric | Baseline (Dummy) | Logistic Regression (Default 0.50) | Logistic Regression (Tuned 0.44) | Random Forest (Default 0.50) | Tuned Random Forest (Final t\*=0.42) |
 |---|---|---|---|---|---|
-| **Accuracy** | 58.33% | 62.58% | 60.17% | 64.92% | **63.83%** |
-| **F1 (Class 1 - Returned)** | 0.0000 | 0.6186 | 0.6272 | 0.5766 | **0.6225** |
-| **Recall (Class 1)** | 0.00% | 61.60% | **77.40%** (+15.80 pp) | 61.00% | **80.80%** (+19.80 pp) |
-| **Precision (Class 1)** | 0.00% | 62.12% | 52.72% (-2.28 pp) | 54.66% | 50.63% (-4.03 pp) |
-| **ROC-AUC** | 0.5000 | 0.6747 | 0.6747 | 0.6652 | **0.6652 (CV: 0.6425)** |
+| **Accuracy** | 74.42% | 62.92% | 58.75% | 70.08% | **64.08%** |
+| **F1 (Class 1 - Returned)** | 0.0000 | 0.4215 | 0.4465 | 0.4199 | **0.4470** |
+| **Recall (Class 1)** | 0.00% | 55.37% | **71.34%** (+15.96 pp) | 52.12% | **81.11%** (+28.99 pp) |
+| **Precision (Class 1)** | 0.00% | 34.00% | 32.49% (-1.51 pp) | 35.16% | 30.86% (-4.31 pp) |
+| **ROC-AUC** | 0.5000 | 0.6404 | 0.6404 | 0.6360 | **0.6360 (CV: 0.6422)** |
 
 ### Baseline Failure Mode
-The `DummyClassifier(strategy="most_frequent")` achieves **58.33% accuracy** but **F1 = 0.0000 (0% recall)**. Because the dataset is imbalanced (41.70% returns), a trivial model predicting "Not Returned" looks superficially accurate while missing 100% of actual returns, rendering it entirely useless for risk intervention.
+The `DummyClassifier(strategy="most_frequent")` achieves **74.42% accuracy** but **F1 = 0.0000 (0% recall)**. Because the dataset is imbalanced (25.62% returns), a trivial model predicting "Not Returned" looks superficially accurate while missing 100% of actual returns, rendering it entirely useless for risk intervention.
 
 ### Missingness Analysis (MAR Justification)
 - **Overall missing ratings**: 9.20%
@@ -106,24 +106,24 @@ The `DummyClassifier(strategy="most_frequent")` achieves **58.33% accuracy** but
 - **Classification**: **MAR (Missing At Random)** because missingness in `rating_given` systematically depends on an observed variable (`payment_method == COD`), not on the missing value itself (MNAR) or completely at random (MCAR).
 
 ### Decision Threshold & Risk Cut Points (`t*_rf`)
-- **Optimal Random Forest Threshold**: `t*_rf = 0.44` (maximizing F1 on held-out test split).
+- **Optimal Random Forest Threshold**: `t*_rf = 0.42` (maximizing F1 on held-out test split).
 - **Risk Buckets**:
-  - **Low Risk**: $P(\text{return}) < 0.44$
-  - **Medium Risk**: $0.44 \le P(\text{return}) < 0.59$
-  - **High Risk**: $P(\text{return}) \ge 0.59$
+  - **Low Risk**: $P(\text{return}) < 0.42$
+  - **Medium Risk**: $0.42 \le P(\text{return}) < 0.57$
+  - **High Risk**: $P(\text{return}) \ge 0.57$
 
 ### Top Feature Importances & Interpretation
-1. `num_previous_returns` (0.2918): Past return behavior is the strongest behavioral signal of future return likelihood.
-2. `price_inr` (0.1081): High-ticket items undergo greater scrutiny and are returned if expectations are not met.
-3. `discount_pct` (0.1027): Heavy discounting drives impulse purchases with higher post-purchase regret.
-4. `delivery_distance_km` (0.0916): Longer shipping distances increase transit time and potential dissatisfaction.
-5. `num_previous_orders` (0.0723): Order frequency baseline distinguishing frequent vs occasional buyers.
+1. `payment_method_COD` (0.1949): Cash on Delivery customers exhibit lower commitment than prepaid buyers, strongly driving return risk.
+2. `num_previous_returns` (0.1412): Past return behavior is the strongest behavioral signal of future return likelihood.
+3. `price_inr` (0.0961): High-ticket items undergo greater scrutiny and are returned if expectations are not met.
+4. `delivery_distance_km` (0.0932): Longer shipping distances increase transit time and potential dissatisfaction.
+5. `discount_pct` (0.0914): Heavy discounting drives impulse purchases with higher post-purchase regret.
 
-*Impurity vs. Permutation Importance:* `price_inr` ranks higher in impurity importance than permutation importance because Gini impurity is biased towards continuous features with many candidate split points.
+*Impurity vs. Permutation Importance:* `delivery_distance_km` ranks slightly lower under permutation importance because Gini impurity is biased towards continuous features with many candidate split points.
 
 ### Subgroup Performance & Mitigation
-- **Lowest Category**: Home & Kitchen (Precision: 0.5735, Recall: 0.5270).
-- **Lowest Payment Method**: Debit Card (Precision: 0.4884, Recall: 0.5250).
+- **Lowest Category**: Home & Kitchen (Precision: 0.2963, Recall: 0.3810).
+- **Lowest Payment Method**: Credit Card (Precision: 0.2895, Recall: 0.1746).
 - **Specific Mitigation**: Introduce a `price_relative_to_category_median` feature to capture within-category price outliers (e.g. ₹2,000 for a book vs ₹2,000 for electronics).
 
 ---

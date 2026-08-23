@@ -39,45 +39,44 @@ discount_pct = rng.uniform(0, 60, N).round(1)
 payment_method = rng.choice(payment_methods, N)
 customer_tenure_days = rng.integers(1, 2000, size=N)
 num_previous_orders = rng.integers(1, 50, size=N)
-num_previous_returns = np.minimum(rng.integers(0, 15, size=N), num_previous_orders)
+num_previous_returns = np.minimum(rng.integers(0, 10, size=N), num_previous_orders)
 delivery_distance_km = rng.uniform(1.0, 2500.0, size=N).round(1)
 delivery_days = rng.integers(1, 15, size=N)
 is_weekend_order = rng.choice([0, 1], N, p=[0.7, 0.3])
 
 # ── Return probability driven by realistic feature interactions ──
-return_prob = np.full(N, 0.05)  # base
+return_prob = np.full(N, 0.02)  # base
 
 # Price effect: high-value items returned more often
-return_prob += 0.10 * (price_inr > 15000).astype(float)
-return_prob += 0.05 * ((price_inr > 5000) & (price_inr <= 15000)).astype(float)
+return_prob += 0.06 * (price_inr > 20000).astype(float)
+return_prob += 0.03 * ((price_inr > 8000) & (price_inr <= 20000)).astype(float)
 
 # COD → higher return risk (customers less committed)
 cod_mask = np.array([pm == "COD" for pm in payment_method])
-return_prob += 0.15 * cod_mask.astype(float)
+return_prob += 0.20 * cod_mask.astype(float)
 
 # High discount → higher return risk (impulse purchases)
-return_prob += 0.08 * (discount_pct > 35).astype(float)
+return_prob += 0.06 * (discount_pct > 35).astype(float)
 
 # Previous return history is a strong signal
-return_prob += 0.025 * num_previous_returns
+return_prob += 0.02 * num_previous_returns
 
 # New customers → higher return risk
-return_prob += 0.06 * (customer_tenure_days < 180).astype(float)
+return_prob += 0.04 * (customer_tenure_days < 180).astype(float)
 
 # Long delivery distance / days → higher return risk
-return_prob += 0.03 * (delivery_distance_km > 1000).astype(float)
-return_prob += 0.04 * (delivery_days > 10).astype(float)
+return_prob += 0.02 * (delivery_distance_km > 1200).astype(float)
+return_prob += 0.03 * (delivery_days > 9).astype(float)
 
 # Category effects
 cat_arr = np.array(product_category)
-return_prob[cat_arr == "Clothing"] += 0.10
-return_prob[cat_arr == "Footwear"] += 0.08
-return_prob[cat_arr == "Electronics"] += 0.04
-return_prob[cat_arr == "Beauty"] += 0.02
+return_prob[cat_arr == "Clothing"] += 0.05
+return_prob[cat_arr == "Footwear"] += 0.04
+return_prob[cat_arr == "Electronics"] += 0.02
 
 # Add noise to avoid perfectly separable classes
-return_prob += rng.normal(0, 0.03, N)
-return_prob = np.clip(return_prob, 0.01, 0.90)
+return_prob += rng.normal(0, 0.02, N)
+return_prob = np.clip(return_prob, 0.01, 0.85)
 
 returned = rng.binomial(1, return_prob)
 
