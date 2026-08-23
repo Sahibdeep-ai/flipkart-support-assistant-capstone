@@ -1,14 +1,14 @@
 {
   "transcript_name": "03_return_risk",
-  "timestamp": "2026-08-23T11:59:58.706112",
+  "timestamp": "2026-08-23T12:12:04.766734",
   "mode": "MOCK_LLM",
   "turns": [
     {
       "user_input": "Check return risk for this order: {\"product_category\": \"Electronics\", \"price_inr\": 25000, \"discount_pct\": 40.0, \"payment_method\": \"COD\", \"customer_tenure_days\": 30, \"num_previous_orders\": 8, \"num_previous_returns\": 5, \"delivery_distance_km\": 1200.0, \"delivery_days\": 12, \"is_weekend_order\": 0, \"rating_given\": 2.5}",
       "intent": "return_risk",
-      "response": "This order has a **Medium** return risk (predicted return probability: 0.5862). Consider standard monitoring.",
+      "response": "This order has a **High** return risk (predicted return probability: 0.6152). Recommend proactive customer outreach to reduce return likelihood.",
       "source": "return_risk_tool",
-      "confidence": 0.5862184256630886
+      "confidence": 0.615190881700456
     }
   ]
 }
