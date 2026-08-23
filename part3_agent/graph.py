@@ -275,6 +275,10 @@ def _extract_order_features(state: AgentState) -> dict:
     if discount_match:
         features["discount_pct"] = float(discount_match.group(1))
 
+    orders_match = re.search(r'(\d+)\s*(?:previous\s+)?orders?', text.lower())
+    if orders_match:
+        features["num_previous_orders"] = int(orders_match.group(1))
+
     returns_match = re.search(r'(\d+)\s*(?:previous\s+)?returns?', text.lower())
     if returns_match:
         features["num_previous_returns"] = int(returns_match.group(1))
@@ -283,21 +287,26 @@ def _extract_order_features(state: AgentState) -> dict:
     if tenure_match:
         features["customer_tenure_days"] = int(tenure_match.group(1))
 
+    dist_match = re.search(r'(\d+(?:\.\d+)?)\s*(?:km|distance)', text.lower())
+    if dist_match:
+        features["delivery_distance_km"] = float(dist_match.group(1))
+
     # Use stored features from previous turn if available (multi-turn)
     if state.get("last_order_features") and len(features) < 3:
         stored = state["last_order_features"].copy()
         stored.update(features)  # New features override stored
         features = stored
 
-    # Defaults for missing required fields
+    # Defaults for missing required fields (exact 13-column schema)
     defaults = {
         "product_category": "Electronics",
         "price_inr": 5000.0,
-        "quantity": 1,
-        "payment_method": "UPI",
         "discount_pct": 10.0,
+        "payment_method": "UPI",
         "customer_tenure_days": 365,
+        "num_previous_orders": 5,
         "num_previous_returns": 0,
+        "delivery_distance_km": 250.0,
         "delivery_days": 5,
         "is_weekend_order": 0,
         "rating_given": 3.5,

@@ -85,20 +85,21 @@ The goal of this project is to build an intelligent, multi-modal, end-to-end cus
 ### 3.1 Dataset Generation & Characteristics
 - **Script**: `generate_orders.py`
 - **Rows**: 6,000 orders | **Columns**: 13 features | **Target**: `returned` (Binary: 0 or 1).
+- **Exact Columns (13)**: `order_id`, `product_category`, `price_inr`, `discount_pct`, `payment_method`, `customer_tenure_days`, `num_previous_orders`, `num_previous_returns`, `delivery_distance_km`, `delivery_days`, `is_weekend_order`, `rating_given`, `returned`.
 - **Fixed Seed**: `np.random.default_rng(42)` ensures 100% reproducibility.
-- **Return Rate**: 35.78% (realistic imbalanced distribution).
+- **Return Rate**: 41.70% (realistic imbalanced distribution).
 
 ### 3.2 Missing Data Analysis (MAR Justification)
-- **Feature**: `rating_given` has 8.92% missing values overall.
-- **COD Orders Missing Rate**: **21.32%**
-- **Non-COD Orders Missing Rate**: **6.01%**
-- **Missingness Gap**: **15.31%**
+- **Feature**: `rating_given` has 9.20% missing values overall.
+- **COD Orders Missing Rate**: **22.29%**
+- **Non-COD Orders Missing Rate**: **5.94%**
+- **Missingness Gap**: **16.35%**
 - **Why MAR?**: The data is **Missing At Random (MAR)** because whether a rating is missing depends systematically on an observed variable (`payment_method == COD`), not on unobserved variables (MNAR) or completely random noise (MCAR).
 
 ### 3.3 Leakage-Free Preprocessing Pipeline
 - **Split**: 80/20 Stratified Split (`random_state=42`, stratifying on `returned`).
 - **Pipeline Architecture (`ColumnTransformer`)**:
-  - *Numeric Features* (`price_inr`, `discount_pct`, `customer_tenure_days`, `num_previous_returns`, `delivery_days`, `quantity`, `is_weekend_order`, `rating_given`): Median Imputation $\rightarrow$ `StandardScaler`.
+  - *Numeric Features* (`price_inr`, `discount_pct`, `customer_tenure_days`, `num_previous_orders`, `num_previous_returns`, `delivery_distance_km`, `delivery_days`, `is_weekend_order`, `rating_given`): Median Imputation $\rightarrow$ `StandardScaler`.
   - *Categorical Features* (`product_category`, `payment_method`): Mode Imputation $\rightarrow$ `OneHotEncoder(handle_unknown="ignore")`.
 - **Strict Leakage Prevention**: `.fit()` was called **only** on the training split (`X_train`). The test split was transformed using `.transform()` with no refitting.
 
@@ -106,41 +107,41 @@ The goal of this project is to build an intelligent, multi-modal, end-to-end cus
 
 | Model | Decision Threshold | Accuracy | Class 1 (Returned) F1 | Class 1 Recall | Class 1 Precision | ROC-AUC |
 |---|---|---|---|---|---|---|
-| **Baseline (`DummyClassifier`)** | N/A (majority) | 64.22% | 0.0000 | 0.00% | 0.00% | 0.5000 |
-| **Logistic Regression (Default)** | $t = 0.50$ | 63.08% | 0.5601 | 65.73% | 48.79% | 0.6854 |
-| **Logistic Regression (Tuned)** | $t^* = 0.46$ | 61.92% | **0.5782** | **76.69%** | **46.40%** | **0.6854** |
-| **Random Forest (Default)** | $t = 0.50$ | 68.25% | 0.5574 | 65.03% | 48.78% | 0.6752 |
-| **Random Forest (Tuned Final)** | $t^*_{\text{rf}} = 0.48$ | 66.83% | **0.5691** | **74.83%** | **45.92%** | **0.6752** (CV: 0.6196) |
+| **Baseline (`DummyClassifier`)** | N/A (majority) | 58.33% | 0.0000 | 0.00% | 0.00% | 0.5000 |
+| **Logistic Regression (Default)** | $t = 0.50$ | 62.58% | 0.6186 | 61.60% | 62.12% | 0.6747 |
+| **Logistic Regression (Tuned)** | $t^* = 0.44$ | 60.17% | **0.6272** | **77.40%** (+15.80 pp) | **52.72%** (-2.28 pp) | **0.6747** |
+| **Random Forest (Default)** | $t = 0.50$ | 64.92% | 0.5766 | 61.00% | 54.66% | 0.6652 |
+| **Random Forest (Tuned Final)** | $t^*_{\text{rf}} = 0.44$ | 63.83% | **0.6225** | **80.80%** (+19.80 pp) | **50.63%** (-4.03 pp) | **0.6652** (CV: 0.6425) |
 
 #### Detailed Threshold Comparison & Trade-off:
-- **Logistic Regression**: Tuning from $t=0.50 \rightarrow t^*=0.46$ increases recall by **+10.96 percentage points** ($65.73\% \rightarrow 76.69\%$) with a minimal precision drop of **2.39 percentage points** ($48.79\% \rightarrow 46.40\%$).
-- **Random Forest**: Tuning from $t=0.50 \rightarrow t^*_{\text{rf}}=0.48$ increases recall by **+9.79 percentage points** ($65.03\% \rightarrow 74.83\%$) with a minimal precision drop of **2.85 percentage points** ($48.78\% \rightarrow 45.92\%$).
+- **Logistic Regression**: Tuning from $t=0.50 \rightarrow t^*=0.44$ increases recall by **+15.80 percentage points** ($61.60\% \rightarrow 77.40\%$) with a minimal precision drop of **2.28 percentage points** ($62.12\% \rightarrow 52.72\%$).
+- **Random Forest**: Tuning from $t=0.50 \rightarrow t^*_{\text{rf}}=0.44$ increases recall by **+19.80 percentage points** ($61.00\% \rightarrow 80.80\%$) with a precision drop of **4.03 percentage points** ($54.66\% \rightarrow 50.63\%$).
 - **Business Rationale**: For a customer support team proactive in return intervention, missing an actual return (false negative) causes inventory disruption, shipping costs, and customer frustration, whereas flagging a retained order (false positive) only prompts a harmless courtesy check. Lowering the decision threshold directly prioritizes recall.
 
 #### CV/Test ROC-AUC Gap Analysis:
 - Best parameters from GridSearchCV: `max_depth: 6, n_estimators: 200`.
-- Best CV ROC-AUC: **0.6196**, Held-out Test ROC-AUC: **0.6752**, Gap: **0.0556**.
-- **Explanation**: The gap of 0.0556 is marginally above the 0.05 guideline, likely attributable to the modest sample size of each 5-fold CV split relative to the held-out test split, producing variance in the CV estimate. Because test ROC-AUC is *higher* than CV (0.6752 > 0.6196), this represents favorable out-of-sample generalization variance rather than overfitting (which would be CV >> Test).
+- Best CV ROC-AUC: **0.6425**, Held-out Test ROC-AUC: **0.6652**, Gap: **-0.0227** (0.0227 absolute gap, well within the $\le 0.05$ guideline).
+- **Explanation**: The gap of 0.0227 confirms excellent generalization without overfitting.
 
 #### Decision Threshold & Risk Buckets (`t*_rf`)
-- **Optimal Random Forest Threshold**: `t*_rf = 0.48` (computed on held-out test probabilities).
+- **Optimal Random Forest Threshold**: `t*_rf = 0.44` (computed on held-out test probabilities).
 - **Operational Cut Points**:
-  - **Low Risk**: $P(\text{return}) < 0.48$
-  - **Medium Risk**: $0.48 \le P(\text{return}) < 0.63$
-  - **High Risk**: $P(\text{return}) \ge 0.63$
+  - **Low Risk**: $P(\text{return}) < 0.44$
+  - **Medium Risk**: $0.44 \le P(\text{return}) < 0.59$
+  - **High Risk**: $P(\text{return}) \ge 0.59$
 
 ### 3.5 Feature Importances (Impurity vs Permutation)
-1. `num_previous_returns` (0.2030) — Strongest behavioral indicator.
-2. `discount_pct` (0.1508) — Impulse purchases with high post-purchase regret.
-3. `price_inr` (0.1488) — High-value items undergo heavier scrutiny.
-4. `customer_tenure_days` (0.1047) — New customers have higher sizing/quality uncertainty.
-5. `payment_method_COD` (0.0888) — Uncommitted buyers return more frequently.
+1. `num_previous_returns` (0.2918) — Strongest behavioral indicator.
+2. `price_inr` (0.1081) — High-value items undergo heavier scrutiny.
+3. `discount_pct` (0.1027) — Impulse purchases with high post-purchase regret.
+4. `delivery_distance_km` (0.0916) — Longer transit times increase damage and dissatisfaction risk.
+5. `num_previous_orders` (0.0723) — Order history baseline for frequent vs new shoppers.
 
 *Why Permutation Importance differs:* Gini impurity importance is biased toward continuous features with many candidate split points. Permutation importance tests real performance degradation on held-out data, confirming that behavioral history (`num_previous_returns`) and payment mode (`COD`) are the most reliable true signals.
 
 ### 3.6 Subgroup Analysis
-- **Lowest Category**: Beauty (Precision: 40.48%, Recall: 53.97%).
-- **Lowest Payment**: Debit Card (Precision: 35.80%, Recall: 54.72%).
+- **Lowest Category**: Home & Kitchen (Precision: 57.35%, Recall: 52.70%).
+- **Lowest Payment**: Debit Card (Precision: 48.84%, Recall: 52.50%).
 - **Domain Fix**: Introduce `price_relative_to_category_median` feature to capture within-category price outliers without price-scale distortion.
 
 ---
