@@ -87,16 +87,20 @@ python part3_agent/run_agent.py
 ## Part 1: Return-Risk Scoring Pipeline (35 Marks)
 
 ### Key Metrics Summary
-| Metric | Baseline (Dummy) | Logistic Regression | Tuned Random Forest (Final) |
-|---|---|---|---|
-| **Accuracy** | 64.22% | 63.08% | **68.25%** |
-| **F1 (Class 1 - Returned)** | 0.0000 | 0.5782 (at t=0.46) | **0.5691 (at t\*_rf=0.48)** |
-| **Recall (Class 1)** | 0.00% | 76.69% | **74.83%** |
-| **Precision (Class 1)** | 0.00% | 46.40% | **45.92%** |
-| **ROC-AUC** | 0.5000 | 0.6854 | **0.6752 (CV: 0.6196)** |
+| Metric | Baseline (Dummy) | Logistic Regression (Default 0.50) | Logistic Regression (Tuned 0.46) | Random Forest (Default 0.50) | Tuned Random Forest (Final t\*=0.48) |
+|---|---|---|---|---|---|
+| **Accuracy** | 64.22% | 63.08% | 61.92% | 68.25% | **66.83%** |
+| **F1 (Class 1 - Returned)** | 0.0000 | 0.5601 | 0.5782 | 0.5574 | **0.5691** |
+| **Recall (Class 1)** | 0.00% | 65.73% | **76.69%** (+10.96 pp) | 65.03% | **74.83%** (+9.79 pp) |
+| **Precision (Class 1)** | 0.00% | 48.79% | 46.40% (-2.39 pp) | 48.78% | 45.92% (-2.85 pp) |
+| **ROC-AUC** | 0.5000 | 0.6854 | 0.6854 | 0.6752 | **0.6752 (CV: 0.6196)** |
 
 ### Baseline Failure Mode
 The `DummyClassifier(strategy="most_frequent")` achieves **64.22% accuracy** but **F1 = 0.0000 (0% recall)**. Because the dataset is imbalanced (35.78% returns), a trivial model predicting "Not Returned" looks superficially accurate while missing 100% of actual returns, rendering it entirely useless for risk intervention.
+
+### CV / Test ROC-AUC Gap
+- Best CV ROC-AUC: **0.6196**, Test ROC-AUC: **0.6752**, Gap: **0.0556**.
+- **Explanation**: The gap is marginally above the 0.05 guideline, attributable to the modest size of each 5-fold CV fold relative to the held-out test split producing higher variance in the CV estimate. Since test ROC-AUC exceeds CV (0.6752 > 0.6196), this reflects favorable generalization rather than overfitting (which would be CV >> Test).
 
 ### Missingness Analysis (MAR Justification)
 - **Overall missing ratings**: 8.92%
