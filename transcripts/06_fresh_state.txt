@@ -1,6 +1,6 @@
 === Transcript: 06_fresh_state ===
 Mode: MOCK_LLM (no API keys)
-Timestamp: 2026-08-23T11:05:09.381896
+Timestamp: 2026-08-23T11:53:09.188947
 
 --- Turn 1 ---
 USER: What about that order's return window?

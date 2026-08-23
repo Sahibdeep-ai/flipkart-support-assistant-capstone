@@ -1,6 +1,6 @@
 === Transcript: 08_ungrounded_policy ===
 Mode: MOCK_LLM (no API keys)
-Timestamp: 2026-08-23T11:05:09.398281
+Timestamp: 2026-08-23T11:53:09.202994
 
 --- Turn 1 ---
 USER: What is Flipkart's policy on quantum teleportation and interstellar space shipping?
